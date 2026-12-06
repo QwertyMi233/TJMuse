@@ -14,10 +14,11 @@ test('AI creates timed todos with an explicit end, including cross-midnight task
   assert.throws(()=>proposeTodos(data,json({tasks:[{...draft,date:'2026-02-30'}]}),'create',()=> 'x'),/有效/);
   assert.throws(()=>proposeTodos(data,json({tasks:[{...draft,kind:'course'}]}),'create',()=> 'x'),/无效字段/);
 });
-test('AI refuses time conflicts, including the next day of a cross-day course, and a rejected batch is atomic',()=>{
+test('new AI todos retain cross-day conflicts for a user choice without mutating the snapshot',()=>{
   const data=base();data.tasks=[{...task(),kind:'course',date:'2026-11-05',time:'23:30',duration:120}];
-  assert.throws(()=>proposeTodos(data,json({tasks:[{...draft,time:'00:20',end_time:'00:50'}]}),'create',()=> 'x'),/冲突/);
-  let n=0;assert.throws(()=>proposeTodos(data,json({tasks:[draft,{...draft,title:'重叠任务'}]}),'create',()=>`x${n++}`),/冲突/);assert.equal(data.tasks.length,1);
+  const p=proposeTodos(data,json({tasks:[{...draft,time:'00:20',end_time:'00:50'}]}),'create',()=> 'x');
+  const saved=commitAIReply(data,message,[],p.changes);assert.equal(saved.tasks.length,2);assert.equal(saved.messages[0]!.aiConflicts?.[0]?.existing[0]?.id,'old');
+  let n=0;const batch=proposeTodos(data,json({tasks:[draft,{...draft,title:'重叠任务'}]}),'create',()=>`x${n++}`);assert.equal(batch.changes.length,2);assert.equal(data.tasks.length,1);
 });
 test('AI updates only local single todos and preserves unrelated fields; exact duplicate creates are skipped',()=>{
   const data=base();data.tasks=[task()];const {flexible_id,...fields}=draft;

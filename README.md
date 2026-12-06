@@ -1,8 +1,12 @@
 # TJMuse
 
-正式 Logo 使用用户于 2026-11-23 指定的蓝色 J 勾选图案，原图保存在 `assets/logo.png`。桌面图标、Android 自适应图标、网页图标及应用内标识统一从该原图生成，运行 `node scripts/render-icons.cjs` 更新尺寸资源；后续版本继续沿用此 Logo。
+应用内品牌标识使用用户于 2026-12-06 提供的透明底扁平图案：`assets/brand/tjmuse-flat.png` 用于 TJMuse，`assets/brand/orstalogic.png` 用于 OrstaLogic，统一通过 `BrandLogo` 显示并适配深色背景。To-do、我的、关于我们、初始化、每日计划及学期设置中的品牌位置均使用该组件。桌面图标、Android 自适应图标和网页图标继续从 `assets/logo.png` 生成，运行 `node scripts/render-icons.cjs` 可更新这些尺寸资源。本次为应用内标识更新，版本号不变。
 
-当前版本为 **0.5.2（内部构建号 39）**。按用户要求将显示版本从 0.5.3 回退 0.0.1 并重试 iOS 云构建；保留 build 38 的好课读取修复和新 Logo，功能与设置不变。内部构建号继续递增，避免与旧安装包混淆。真实账号同步和手机 WebView 验证单独记录。
+2026-12-06 后续修订：好课会话过期时自动重登，后台接口未完成时再尝试后台官方网页；AI 新建待办允许省略地点、描述和结束时间，缺失信息使用空值／默认值。冲突待办先保存，再通过按钮选择保留新项、原安排或两者；停用仅影响本次，可撤销。[实现与验证范围](VERIFICATION-2026-12-06.md)。
+
+当前源码版本为 **0.5.2（内部构建号 40）**。本次打包包含 2026-12-06 的应用内 Logo、好课后台网页登录恢复、AI 缺失信息默认值及冲突选择更新。内部构建号递增，区分之前的安装包；真实账号同步和手机 WebView 验证单独记录。
+
+已验证的历史 iOS build 39 通过 [GitHub Actions / Xcode 完整原生编译](https://github.com/QwertyMi233/TJMuse/actions/runs/45148288607)，本机文件为 `releases/TJMuse-0.5.2-build39-unsigned.ipa`。build 40 的打包与校验结果见 [本次构建记录](VERIFICATION-0.5.2-build40.md)。iOS 包需自行签名后安装；历史安装包保留。
 
 
 本次修订修复弹窗蓝色外圈、好课手动登录与后台恢复及取消卡住，强化深浅蓝动态光团，日期高亮跟随滑动。保留昵称输入、分隔线和英文 Today 的修复。

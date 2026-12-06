@@ -45,20 +45,20 @@ export function haokeClient(token: string, transport: typeof fetch = fetch, sign
     const remaining = deadline - Date.now();
     if (remaining <= 0) throw new HaokeError('好课同步超时，已有作业保留。');
     return withHaokeRequestDeadline(async requestSignal=>{try {
-      const response = await transport(HAOKE_ORIGIN + path, { method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store', signal: requestSignal,
+      const response = await transport(HAOKE_ORIGIN + path, { method: 'POST', credentials: 'omit', redirect: 'manual', cache: 'no-store', signal: requestSignal,
         headers: { Authorization: `Bearer ${credential}`, Accept: 'application/json', 'Content-Type': 'application/json', 'X-Language': 'zh-CN' },
         body: JSON.stringify({ ...body, requestId: requestId() }) });
+      if(response.type==='opaqueredirect'||response.status>=300&&response.status<400||response.redirected||response.url&&new URL(response.url).origin!==HAOKE_ORIGIN)throw new HaokeError('好课返回了登录跳转，请重新连接。',401);
       if (!response.ok) {
         if([401,403].includes(response.status))throw new HaokeError('好课登录已失效或权限不足，请重新连接。',401);
         const errorText=await response.text();
         if(errorText.length<=2000000){let failure:unknown;try{failure=JSON.parse(errorText);}catch{}if(object(failure)&&isExpiredPlatformSession(response.status,failure.code??failure.status,failure.message||failure.msg))throw new HaokeError('好课登录已失效，请重新连接。',401);}
         throw new HaokeError('好课读取失败，已有作业保留。',response.status);
       }
-      if (response.redirected || response.url && new URL(response.url).origin !== HAOKE_ORIGIN) throw new HaokeError('好课返回了登录跳转，请重新连接。', 401);
       const text = await response.text();
       if (text.length > 2000000) throw new HaokeError('好课返回数据超过读取上限。');
       let value: unknown; try { value = JSON.parse(text); } catch { throw new HaokeError(/<html|<!doctype/i.test(text)&&/login|登录/i.test(text)?'好课登录已失效，请重新连接。':'好课返回格式发生变化，已有作业保留。',/<html|<!doctype/i.test(text)&&/login|登录/i.test(text)?401:0); }
-      if(object(value)&&isExpiredPlatformSession(response.status,value.code,value.message||value.msg))throw new HaokeError('好课登录已失效，请重新连接。',401);
+      if(object(value)&&isExpiredPlatformSession(response.status,value.code??value.status,value.message||value.msg))throw new HaokeError('好课登录已失效，请重新连接。',401);
       if (!object(value) || Number(value.code) !== 200 || !object(value.data)) throw new HaokeError(object(value) && [401,403].includes(Number(value.code)) ? '好课登录已失效或权限不足，请重新连接。' : '好课读取失败，已有作业保留。', object(value) ? Number(value.code) : 0);
       return value.data;
     } catch (e) {

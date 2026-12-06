@@ -76,6 +76,17 @@ export default function AIScreen() {
           {messages.map(message => <View key={message.id} style={{ alignSelf: message.role === 'user' ? 'flex-end' : 'stretch', maxWidth: message.role === 'user' ? '88%' : '100%', backgroundColor: message.role === 'user' ? t.soft : 'transparent', borderRadius: 20, paddingHorizontal: message.role === 'user' ? 15 : 2, paddingVertical: message.role === 'user' ? 11 : 0, gap: 7 }}>
             {message.role === 'assistant' && <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><Icon name="sparkles" size={12} color={t.accent} /><Text style={{ color: t.accent, fontSize: 10, fontWeight: '600' }}>Muse 的时间提案</Text></View>}
             {message.role === 'assistant' ? <MarkdownMessage content={message.content} /> : <Text translate={false} selectable style={{ fontSize: 13, lineHeight: 23, color: t.fg }}>{message.content}</Text>}
+            {message.aiConflicts?.map(conflict=><View key={conflict.id} testID="ai-conflict-choice" style={{backgroundColor:t.soft,borderRadius:18,padding:15,gap:10}}>
+              <Text style={{color:t.fg,fontWeight:'600',fontSize:14}}>时间有重叠，保留哪项？</Text>
+              <Text translate={false} style={{color:t.fg,fontSize:13,lineHeight:21}}>{conflict.newTask.title} · {conflict.newTask.date} {conflict.newTask.time}</Text>
+              {conflict.existing.slice(0,4).map(other=><Text key={`${other.id}:${other.occurrenceDate}`} translate={false} style={{color:t.muted,fontSize:12,lineHeight:19}}>与「{other.title}」重叠 · {other.occurrenceDate} {other.time}–{other.endTime}</Text>)}
+              {conflict.existing.length>4&&<Text style={{color:t.muted,fontSize:12}}>{`还有 ${conflict.existing.length-4} 项冲突安排`}</Text>}
+              {conflict.choice?<Text style={{color:t.accent,fontSize:12}}>{conflict.choice==='new'?'已保留新 To-do':conflict.choice==='existing'?'已保留原有安排':conflict.choice==='both'?'已保留两者':'冲突已解除'}</Text>:<>
+                <Text style={{color:t.muted,fontSize:11,lineHeight:18}}>新 To-do 已添加。保留新项会临时停用本次冲突安排，可撤销。</Text>
+                <View style={{flexDirection:'row',gap:8}}><View style={{flex:1}}><Button title="保留新 To-do" onPress={()=>store.resolveAIConflict(message.id,conflict.id,'new')}/></View><View style={{flex:1}}><Button title="保留原有安排" secondary onPress={()=>store.resolveAIConflict(message.id,conflict.id,'existing')}/></View></View>
+                <Tap label="两者都保留" onPress={()=>store.resolveAIConflict(message.id,conflict.id,'both')} style={{alignItems:'center',padding:8}}><Text style={{color:t.accent,fontSize:12}}>两者都保留</Text></Tap>
+              </>}
+            </View>)}
             {message.aiUndo&&<Tap label="撤销这次安排" onPress={()=>store.undoAIReply(message.id)} style={{alignSelf:'flex-start',padding:10,borderRadius:12,backgroundColor:t.soft}}><Text style={{color:t.accent,fontSize:12}}>撤销这次安排</Text></Tap>}
           </View>)}
           {busy && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 }}><ActivityIndicator size="small" color={t.accent} /><Text style={{ fontSize: 12, color: t.muted }}>{store.aiPlanning?'正在为今天寻找合适的节奏…':'正在回应你的安排…'}</Text><IconButton icon="stop-circle-outline" label="停止生成" onPress={() => {if(store.aiPlanning){store.cancelAutoPlan();return;}generation.current++; controller.current?.abort();lease.current?.release();lease.current=null;busyRef.current = false;setBusy(false);}} color={t.muted} /></View>}

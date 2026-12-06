@@ -22,6 +22,7 @@ export interface Task extends TaskPriority {
   repeat: RepeatRule | null;
   subtasks: Subtask[];
   completedDates: DateKey[];
+  skippedDates?: DateKey[];
   homeworkId?: string;
   canvasSubmitted?: boolean;
   homeworkDueAt?: string;
@@ -45,7 +46,9 @@ export interface AICourseRecordChange {kind:'course-record';id:string;tableId:st
 export interface CourseOccurrenceEdit { title?:string; description?:string; location?:string; time?:string; endTime?:string; color?:string }
 export interface HomeworkLocalEdit { title?:string; description?:string; courseName?:string; unlockAt?:string|null; dueAt?:string|null }
 export type AIStateChange = {kind:'homework';platform:'canvas'|'haoke'|'zhixuemeng';id:string;accountId:string|null;before:HomeworkPreference|undefined;beforeOverride:boolean|undefined;beforeCompleted:boolean;after:HomeworkPreference;title:string} | {kind:'course';id:string;before:boolean|undefined;after:boolean;title:string;date:string;fingerprint:string} | {kind:'course-local';id:string;date:string;before:CourseOccurrenceEdit|undefined;after:CourseOccurrenceEdit|undefined;fingerprint:string;title:string} | AICourseRecordChange;
-export interface Message { id: string; role: 'user' | 'assistant'; content: string; date: DateKey; createdAt: string; aiUndo?:{changes:AITodoChange[];addedFlexible:FlexibleTask[];stateChanges?:AIStateChange[]} }
+export type AIConflictChoice='new'|'existing'|'both';
+export interface AITodoConflict {id:string;newTask:Task;existing:TaskOccurrence[];choice?:AIConflictChoice|'clear'}
+export interface Message { id: string; role: 'user' | 'assistant'; content: string; date: DateKey; createdAt: string; aiConflicts?:AITodoConflict[];aiUndo?:{changes:AITodoChange[];addedFlexible:FlexibleTask[];stateChanges?:AIStateChange[]} }
 export interface AIProfile { baseUrl: string; model: string; maxTokens: number }
 export interface Palette { foreground: string; background: string; accent: string }
 export type TaskCategory = 'course' | 'homework' | 'todo';

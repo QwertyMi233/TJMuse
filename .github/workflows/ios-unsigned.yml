@@ -79,6 +79,8 @@ jobs:
             run: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
             xcode: execFileSync('xcodebuild', ['-version'], { encoding: 'utf8' }).trim(),
             logoSha256: crypto.createHash('sha256').update(fs.readFileSync('assets/logo.png')).digest('hex'),
+            inAppLogoSha256: crypto.createHash('sha256').update(fs.readFileSync('assets/brand/tjmuse-flat.png')).digest('hex'),
+            publisherLogoSha256: crypto.createHash('sha256').update(fs.readFileSync('assets/brand/orstalogic.png')).digest('hex'),
           };
           fs.writeFileSync('releases/ci-build-info.json', JSON.stringify(info, null, 2) + '\n');
           NODE

@@ -1,6 +1,6 @@
 // Adapted from TJ-Class-Schedule (MIT, Copyright (c) 2026 Algernon).
 import type { AppData, CourseSession, LessonPeriod, Task, Timetable } from './types';
-import { daysBetween, minutes, parseDate, validDate, validTime, weekStart } from './calendar';
+import { daysBetween, minutes, parseDate, validDate, validTime, weekStart,occursOn } from './calendar';
 import {projectCourse,courseOccurrenceKey} from './local-overrides';
 export {DEFAULT_PERIODS} from './lesson-periods';
 export interface TimetableRecord { text: string; weekday: number; startPeriod: number; endPeriod: number }
@@ -141,4 +141,13 @@ export function timetableTasksOn(tables: Timetable[], key: string): Task[] {
 export function courseTasksOn(data:AppData,key:string){
  return [...data.tasks.filter(t=>t.kind==='course'),...timetableTasksOn(data.timetables,key)].map(t=>projectCourse(t,data.courseOverrides?.[courseOccurrenceKey(t,key)]));
 }
-export function regularTasksOn(data: AppData, key: string) { return [...data.tasks.filter(t=>t.kind!=='course'),...courseTasksOn(data,key)].filter(task=>task.kind!=='course'||data.courseExceptions?.[courseOccurrenceKey(task,key)]!==false); }
+export function regularTasksOn(data: AppData, key: string) {
+  return [...data.tasks.filter(t=>t.kind!=='course'),...courseTasksOn(data,key)].flatMap(task=>{
+    if(task.kind!=='course')return [task];
+    if(task.timetableId)return data.courseExceptions?.[courseOccurrenceKey(task,key)]===false?[]:[task];
+    const prefix=`course-local:${encodeURIComponent(task.id)}:`;
+    const skipped=Object.entries(data.courseExceptions||{}).filter(([id,active])=>!active&&id.startsWith(prefix)).map(([id])=>id.slice(prefix.length));
+    const projected=skipped.length?{...task,skippedDates:[...new Set([...(task.skippedDates||[]),...skipped])]}:task;
+    return occursOn(projected,key)?[projected]:[];
+  });
+}

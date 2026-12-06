@@ -8,7 +8,7 @@ import {proposeCourseRecordActions} from '../core/course-record-actions';
 import {proposeStateActions} from '../core/ai-state-actions';
 import {proposeTemporaryActions} from '../core/temporary-actions';
 import type {CourseOccurrenceEdit,HomeworkLocalEdit} from '../core/types';
-import {commitAIReply,undoAIReply as undoReply} from '../core/ai-schedule';
+import {commitAIReply,undoAIReply as undoReply,resolveAIConflict as resolveConflict} from '../core/ai-schedule';
 import type {AITodoChange,AIStateChange} from '../core/types';
 import { toggleDate } from '../core/calendar';
 import { restoreData } from '../core/storage';
@@ -58,6 +58,7 @@ type Store = {
   addMessages: (messages: Message[]) => void; clearMessages: () => void;
   applyAIReply: (message: Message, drafts: FlexibleDraft[], changes?:AITodoChange[],stateChanges?:AIStateChange[]) => void;
   undoAIReply:(messageId:string)=>void;
+  resolveAIConflict:(messageId:string,conflictId:string,choice:import('../core/types').AIConflictChoice)=>void;
   updateSettings: (settings: Partial<Settings>) => void; updateProfile: (profile: Profile) => void;
   getHoliday: (date: string) => Holiday | undefined; syncHolidays: (year: number) => Promise<void>;
   syncCanvas: () => Promise<void>; canvasSyncing: boolean; toggleHomework: (id: string) => void;
@@ -330,6 +331,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     addMessages: messages => setData(d => ({ ...d, messages: [...d.messages, ...messages].slice(-500) })),
     applyAIReply: (message,drafts,changes=[],stateChanges=[]) => setData(d=>commitAIReply(d,message,drafts,changes,stateChanges)),
     undoAIReply:messageId=>setData(d=>undoReply(d,messageId)),
+    resolveAIConflict:(messageId,conflictId,choice)=>setData(d=>resolveConflict(d,messageId,conflictId,choice)),
     clearMessages: () => setData(d => ({ ...d, messages: [] })),
     updateSettings: settings => setData(d => ({ ...d, settings: { ...d.settings, ...settings } })),
     updateProfile: profile => setData(d => ({ ...d, profile })),

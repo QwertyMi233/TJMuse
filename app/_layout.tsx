@@ -5,6 +5,7 @@ import {createDailyOverviewGate} from '../src/core/daily-overview';
 import {dateKey} from '../src/core/calendar';
 import DailyOverviewScreen from '../src/screens/DailyOverviewScreen';
 import Text from '../src/ui/LocalizedText';
+import BrandLogo from '../src/ui/BrandLogo';
 
 import * as SystemUI from 'expo-system-ui';
 import { Stack, ThemeProvider, DefaultTheme, DarkTheme } from 'expo-router';
@@ -44,7 +45,7 @@ function AppShell() {
     if (Platform.OS !== 'web') void SystemUI.setBackgroundColorAsync(sceneBackground).catch(() => {});
     else if (typeof document !== 'undefined') document.documentElement.style.colorScheme = t.dark ? 'dark' : 'light';
   }, [t.dark,sceneBackground]);
-  if (!ready) return <View style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', gap: 20 }}><Text style={{ fontSize: 32, fontWeight: '700', color: t.fg }}>TJMuse</Text>{error ? <Text style={{ padding: 30, color: t.muted }}>{error}</Text> : <ActivityIndicator color={t.accent} />}</View>;
+  if (!ready) return <View style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', gap: 20 }}><BrandLogo size={72}/><Text style={{ fontSize: 32, fontWeight: '700', color: t.fg }}>TJMuse</Text>{error ? <Text style={{ padding: 30, color: t.muted }}>{error}</Text> : <ActivityIndicator color={t.accent} />}</View>;
   return <ThemeProvider value={{ ...(t.dark ? DarkTheme : DefaultTheme), colors: { ...(t.dark ? DarkTheme.colors : DefaultTheme.colors), background: t.bg, card: t.bg, text: t.fg, primary: t.accent, border: t.line } }}>
     <View testID="app-backdrop" style={{flex:1,backgroundColor:sceneBackground}}><PlatformSessionHost/><View testID="foreground-app-surface" style={{flex:1,backgroundColor:sceneBackground}}><SheetScene scaleEnabled={data.settings.onboardingCompleted&&!overview}>
     <StatusBar style={!data.settings.onboardingCompleted||t.dark ? 'light' : 'dark'} />

@@ -15,6 +15,7 @@ export function semesterWeek(date: Date, firstWeekDate: DateKey | null, startsOn
 }
 // Recurrence rules describe start dates; a continuation must not start a new instance.
 export function startsOn(task: Task, key: DateKey): boolean {
+  if(task.skippedDates?.includes(key))return false;
   if (key < task.date) return false;
   if (!task.repeat) return key === task.date;
   const rule = task.repeat;
@@ -43,6 +44,7 @@ export function durationBetween(startDate: DateKey, startTime: string, endDate: 
   return (dateTime(endDate, endTime).getTime() - dateTime(startDate, startTime).getTime()) / 60000;
 }
 function occurrenceForDay(task: Task, occurrenceDate: DateKey, key: DateKey): TaskOccurrence | null {
+  if(task.skippedDates?.includes(occurrenceDate))return null;
   const start = dateTime(occurrenceDate, task.time), end = taskEnd(task, occurrenceDate);
   const dayStart = dateTime(key, '00:00'), dayEnd = addDays(dayStart, 1);
   // End is exclusive: a task ending at 00:00 occupies no time on the next day.

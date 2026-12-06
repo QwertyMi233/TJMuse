@@ -25,6 +25,7 @@ import {dateKey,validTime,minutes} from '../core/calendar';
 import {useTheme,ThemeOverrideProvider} from '../ui/theme';
 import LanguageSettingsSheet from '../ui/LanguageSettingsSheet';
 import OnboardingSound from '../ui/OnboardingSound';
+import BrandLogo from '../ui/BrandLogo';
 const TITLES=['让每一天，\n从容展开。','先认识一下你','从你的第一周开始','让作业各归其位','为时间添一点灵感','找到舒服的节奏','准备好了，\n开始你的每一天。'];
 const SUBTITLES=['留一点空间，给重要的事，也给自己。','一个属于你的空间，从你的名字开始。','把课程带进来，让日程自然衔接。','连接学习平台，重要的截止日不再错过。','连接你熟悉的模型，一起安排日常。','让提醒适时响起，也为休息留出时间。','不用一次设定完美，以后随时可以调整。'];
 const AnimatedTitle=Animated.createAnimatedComponent(Text);
@@ -53,7 +54,7 @@ function OnboardingContent(){
    <StatusBar style={palette.paper?'dark':'light'}/>
    <Animated.View testID="onboarding-aura-layer" pointerEvents="none" style={[{position:'absolute',inset:0},palette.background]}>{showAura&&<OnboardingAura active={foreground&&panel===null}/>}</Animated.View>
    <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1}}><SafeAreaView style={{flex:1}}>
-     <Animated.View style={[motion.header,{paddingHorizontal:22,paddingTop:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}]}>{step>0&&step<6?<IconButton icon="chevron-back" label="上一步" onPress={()=>move(step-1)} color={palette.text}/>:<Text style={{color:palette.text,letterSpacing:3,fontWeight:'600'}}>TJMUSE</Text>}<IconButton icon="language-outline" label="语言" color={palette.text} onPress={()=>setPanel('language')}/><IconButton icon={muted?'volume-mute-outline':'volume-high-outline'} label={muted?'开启音效':'关闭音效'} color={palette.text} onPress={()=>setMuted(v=>!v)}/></Animated.View>
+     <Animated.View style={[motion.header,{paddingHorizontal:22,paddingTop:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}]}>{step>0&&step<6?<IconButton icon="chevron-back" label="上一步" onPress={()=>move(step-1)} color={palette.text}/>:<View style={{flexDirection:'row',alignItems:'center',gap:7}}><BrandLogo size={24} color={palette.text}/><Text style={{color:palette.text,letterSpacing:3,fontWeight:'600'}}>TJMUSE</Text></View>}<IconButton icon="language-outline" label="语言" color={palette.text} onPress={()=>setPanel('language')}/><IconButton icon={muted?'volume-mute-outline':'volume-high-outline'} label={muted?'开启音效':'关闭音效'} color={palette.text} onPress={()=>setMuted(v=>!v)}/></Animated.View>
      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{flexGrow:1,paddingHorizontal:27,paddingTop:step===0||step===6?70:24,paddingBottom:24,gap:20,justifyContent:step===0||step===6?'center':undefined}}>
        <View style={{gap:16}}><Animated.View testID="onboarding-title" style={motion.title}><AnimatedTitle testID="onboarding-colored-title" style={[palette.title,{textAlign:'center',fontSize:step===0||step===6?41:32,lineHeight:step===0||step===6?55:42,fontWeight:'700',letterSpacing:-1}]}>{TITLES[step]}</AnimatedTitle></Animated.View><Animated.View testID="onboarding-subtitle" style={motion.subtitle}><Text style={{textAlign:'center',color:palette.secondary,fontSize:14,lineHeight:24}}>{SUBTITLES[step]}</Text></Animated.View></View>
        {(step>0&&step<6||!!error)&&<Animated.View testID="onboarding-form" style={[{gap:20},motion.body]}>

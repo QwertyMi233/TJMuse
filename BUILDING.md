@@ -1,10 +1,14 @@
 # 安装包构建
 
+当前为 **0.5.2 / build 40**（2026-12-07 打包）。包含应用内新 Logo、好课后台恢复及 AI 新建与冲突选择。Android 沿用既有发行签名，iOS 继续使用 GitHub Actions 的 Xcode 完整原生编译，输出文件名包含 build 40，保留旧文件。结果以 [本次验证记录](VERIFICATION-0.5.2-build40.md) 为准；下文旧构建记录作为历史参考。
+
 2026-11-23 已将项目 Logo 和图标资源换为用户提供的蓝色 J 勾选图案，版本号不变，已交付的 build 37 安装包保留原文件。下一次打包需完整编译原生图标资源；iOS 不能仅替换 JavaScript 资源来更新桌面图标。原图为 `assets/logo.png`，使用 `scripts/render-icons.cjs` 生成各尺寸。
 
-当前源码为 **0.5.2（内部构建号 39）**。按用户要求只回退显示版本并重试 iOS 云构建，内部构建号递增，保留所有修复及新 Logo。构建结果见 [本次验证记录](VERIFICATION-0.5.2-build39.md)。
+此前源码为 **0.5.2（内部构建号 39）**。按用户要求只回退显示版本并重试 iOS 云构建，保留当时修复及新 Logo。构建结果见 [build 39 验证记录](VERIFICATION-0.5.2-build39.md)。
 
-降版本后已实际重新提交，Expo 仍以账户本月免费 iOS 构建额度用尽拒绝创建构建，提示于 2026-12-01 恢复；本次没有生成新 IPA。Android 工程配置及网页预览已同步版本，本次不重编 Android 安装包。
+此前降版本后的 EAS 提交仍被账户本月免费 iOS 构建额度用尽拒绝，提示于 2026-12-01 恢复；该次 EAS 尝试没有生成 IPA。Android 工程配置及网页预览已同步版本，本次不重编 Android 安装包。
+
+随后改用 GitHub Actions，在用户授权公开上传源码后，已用 Xcode 27.1 完整编译成功。运行编号为 `45148288607`；下载并校验后的当前文件为 `releases/TJMuse-0.5.2-build39-unsigned.ipa`。包含新 Logo 对应原生资源与 WidgetKit 扩展，未签名，尚待用户自签真机验证。未改动业务代码、设置或历史安装包。
 
 历史 build 38 的 Android 安装包为 0.5.3，已有文件不改写。该次 iOS 源码上传已获用户授权，但 Expo 因账户免费 iOS 构建额度用尽拒绝创建构建，提示于 2026-12-01 恢复。未升级付费套餐。新 Logo 仍需完整原生编译。
 
@@ -46,7 +50,7 @@ node node_modules/expo/bin/cli prebuild --no-install --platform android
 
 工作流为 `.github/workflows/ios-unsigned.yml`，使用 GitHub 托管的 `xcode-27` ARM64 Mac，并选择 Xcode 27.1。它从锁文件安装依赖、运行类型检查和测试、生成 iOS 工程、安装 CocoaPods 依赖，再调用现有脚本完整执行 Release 真机编译。工作流不需要 Expo 登录，也不需要 Apple 签名证书；不会发布 App Store 或创建 GitHub Release。
 
-将经过检查的源码上传到用户选定的仓库后，推送 `codex/ios-*` 分支会触发构建；也可在已有此工作流的分支上通过 Actions → Build unsigned iPhone IPA → Run workflow 手动启动。上传前须确认仓库可见性；公开仓库会公开源码。
+将经过检查的源码上传到用户选定的仓库后，推送 `codex/ios-*` 分支会触发构建。工作流合入默认分支后，也可通过 Actions → Build unsigned iPhone IPA → Run workflow 选择分支手动启动。上传前须确认仓库可见性；公开仓库会公开源码。本次仅创建独立编译分支，未修改默认分支。
 
 成功后在运行页面的 Artifacts 下载 `TJMuse-iPhone-unsigned-<运行编号>`，其中包含当前版本的 IPA、SHA-256、IPA 验证结果及源码提交信息。当前源码输出为 `TJMuse-0.5.2-unsigned.ipa`（build 39）。日志单独保存 7 天。只有云端编译和产物校验实际通过后，才能将本次状态记为成功；添加配置不代表已生成安装包。
 

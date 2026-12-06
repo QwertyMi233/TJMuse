@@ -61,6 +61,16 @@ export interface ZxmNativeSession {token:string;identity:{id:string;username:str
 export async function withNativeSessionRecovery<T>(read:()=>Promise<T>,login:()=>Promise<T>):Promise<T>{
  try{return await read();}catch(e){if(!(e instanceof NativeLoginError)||e.reason!=='expired')throw e;return login();}
 }
+export async function withHaokeWebLoginFallback<T>(native:()=>Promise<T>,web:(reason:NativeLoginError['reason'])=>Promise<T>,signal?:AbortSignal):Promise<T>{
+ signal?.throwIfAborted();
+ try{return await native();}catch(e){
+  signal?.throwIfAborted();
+  if(!(e instanceof NativeLoginError)||!['network','invalid-result','expired','verification-required'].includes(e.reason))throw e;
+  // The official page can restore the school's browser session when the direct
+  // exchange is unavailable. A challenge or rejected password still requires action.
+  return web(e.reason);
+ }
+}
 export async function loginZhixuemengPassword(account:string,password:string,transport:typeof fetch=fetch,signal?:AbortSignal):Promise<ZxmNativeSession>{
  const v=await nativeJson(transport,signal)('https://admin.zhixuemeng.com/jeecg-boot/sys/mLogin','POST',{'Content-Type':'application/json','User-Agent':MOBILE_AGENT,Origin:'https://h5.zhixuemeng.com'},{username:account,password});
  if(v.success!==true||![0,200].includes(Number(v.code))){

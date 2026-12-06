@@ -5,6 +5,7 @@ import { runOfficialSession, WebSessionError, type CanvasCandidate, type CanvasT
 import { haokeSecret, readHaokeCredentials, renewHaokeCredentials, verifyHaokeAccount, withHaokeLoginRecovery, HaokeError, type HaokeCredentials } from '../core/haoke-api';
 import {haokeStudentLogin} from './haoke-credentials';
 import {haokeNativeLogin} from './native-auto-login';
+import {withHaokeWebLoginFallback} from '../core/native-platform-login';
 import {completeReservedLogin} from '../core/tongji-login';
 import type { CanvasRenewal } from '../core/types';
 import { canvasRenewalDue } from '../core/canvas-renewal';
@@ -68,13 +69,17 @@ export async function keepCanvasSession(accountId: string) {
 }
 export async function connectHaokeSession(expected?:string,silent=false,signal?:AbortSignal) {
   const savedLogin=await haokeStudentLogin.status();
-  if(silent&&Platform.OS!=='web'&&savedLogin.enabled)return haokeNativeLogin(expected,signal);
-  const result = await runOfficialSession({ kind: 'haoke-login',silent,signal,config:{expectedAccountId:expected,forceLogin:!silent||savedLogin.enabled} });
-  return completeReservedLogin(result.loginAttempt,haokeStudentLogin,async()=>{
-    const pair=await readHaokeCredentials(haokeSecret(result.token),undefined,signal);signal?.throwIfAborted();
-    if(expected&&pair.userId!==expected)throw new HaokeError('好课账户已改变，请先断开连接再切换账户。',409);
-    return pair;
-  });
+  const webLogin=async(forceLogin=!silent||savedLogin.enabled)=>{
+    signal?.throwIfAborted();
+    const result = await runOfficialSession({ kind: 'haoke-login',silent,signal,config:{expectedAccountId:expected,forceLogin} });
+    return completeReservedLogin(result.loginAttempt,haokeStudentLogin,async()=>{
+      const pair=await readHaokeCredentials(haokeSecret(result.token),undefined,signal);signal?.throwIfAborted();
+      if(expected&&pair.userId!==expected)throw new HaokeError('好课账户已改变，请先断开连接再切换账户。',409);
+      return pair;
+    });
+  };
+  if(silent&&Platform.OS!=='web'&&savedLogin.enabled)return withHaokeWebLoginFallback(()=>haokeNativeLogin(expected,signal),reason=>webLogin(reason!=='verification-required'),signal);
+  return webLogin();
 }
 export const saveHaokeCredentials = async (value: HaokeCredentials | null) => { await save(HAOKE_ACTIVE, value); await save(HAOKE_PENDING, null); };
 async function readSavedHaokeCredentials(expected: string,signal?:AbortSignal): Promise<HaokeCredentials> {

@@ -1,12 +1,18 @@
 """Package reproducible project sources, excluding local tools and credentials."""
 import hashlib
+import argparse
 import json
 import zipfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 version = json.loads((root / 'package.json').read_text(encoding='utf-8'))['version']
-output = root / 'releases' / f'TJMuse-{version}-source.zip'
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output-name', default=f'TJMuse-{version}-source.zip')
+args = parser.parse_args()
+if Path(args.output_name).name != args.output_name or not args.output_name.endswith('.zip'):
+    parser.error('--output-name must be a ZIP file name without a directory')
+output = root / 'releases' / args.output_name
 root_names = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'app.json',
               'eas.json', 'tsconfig.json', 'expo-env.d.ts', '.npmrc', '.gitignore', '.easignore']
 files = [root / name for name in root_names] + list(root.glob('*.md'))

@@ -1,5 +1,6 @@
-param([string]$Architecture = 'arm64-v8a')
+param([string]$Architecture = 'arm64-v8a', [string]$OutputName = '')
 $ErrorActionPreference = 'Stop'
+if ($OutputName -and ([IO.Path]::GetFileName($OutputName) -ne $OutputName -or $OutputName -notmatch '\.apk$')) { throw 'OutputName must be an APK file name without a directory.' }
 $taskRoot = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $taskRoot
 $taskTools = Get-Content -LiteralPath '.build-tools/toolchain.json' -Raw | ConvertFrom-Json
@@ -50,7 +51,7 @@ try {
 }
 New-Item -ItemType Directory -Force -Path 'releases' | Out-Null
 $taskVersion = (Get-Content -LiteralPath 'package.json' -Raw | ConvertFrom-Json).version
-$taskApkName = "TJMuse-$taskVersion-$Architecture.apk"
+$taskApkName = if ($OutputName) { $OutputName } else { "TJMuse-$taskVersion-$Architecture.apk" }
 Copy-Item -LiteralPath 'android/app/build/outputs/apk/release/app-release.apk' -Destination (Join-Path 'releases' $taskApkName) -Force
 $taskHash = (Get-FileHash -LiteralPath (Join-Path 'releases' $taskApkName) -Algorithm SHA256).Hash.ToLowerInvariant()
 "$taskHash  $taskApkName" | Set-Content -LiteralPath (Join-Path 'releases' "$taskApkName.sha256") -Encoding utf8
